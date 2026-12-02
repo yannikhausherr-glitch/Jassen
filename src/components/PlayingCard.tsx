@@ -44,37 +44,36 @@ export function CardBack({ className = '', style }: { className?: string; style?
   return <div className={`card back ${className}`} style={style} aria-hidden="true" />;
 }
 
-// ------------------------------------------------------------------ Kartenbild (SVG 100×150)
+// ------------------------------------------------------------------ Kartenbild (SVG 100×150, doppelköpfig)
 
 type Pip = [x: number, y: number];
-const L = 30;
-const R = 70;
-const M = 50;
-const col = (ys: number[]): Pip[] => ys.flatMap((y) => [[L, y] as Pip, [R, y] as Pip]);
+const SERIF = "Georgia, 'Times New Roman', serif";
+const INK = DE.ink;
+const SKIN = '#ffd9b0';
 
-// Anordnung der Augen wie auf den gedruckten Karten
+/** Augen: untere Hälfte steht auf dem Kopf (doppelköpfige Karten) */
 const PIPS: Record<Deck, Partial<Record<Rank, Pip[]>>> = {
-  fr: {
-    6: col([34, 75, 116]),
-    7: [...col([34, 75, 116]), [M, 54]],
-    8: [...col([34, 75, 116]), [M, 54], [M, 96]],
-    9: [...col([32, 61, 89, 118]), [M, 75]],
-    10: [...col([32, 61, 89, 118]), [M, 46], [M, 104]],
-  },
   de: {
-    6: col([34, 75, 116]),
-    7: [...col([34, 75, 116]), [M, 54]],
-    8: col([30, 60, 90, 120]),
-    9: [...col([30, 60, 90, 120]), [M, 75]],
+    6: [[28, 34], [72, 34], [28, 75], [72, 75], [28, 116], [72, 116]],
+    7: [[28, 34], [72, 34], [28, 75], [72, 75], [28, 116], [72, 116], [50, 75]],
+    8: [[28, 30], [72, 30], [28, 60], [72, 60], [28, 90], [72, 90], [28, 120], [72, 120]],
+    9: [[25, 34], [50, 34], [75, 34], [25, 75], [50, 75], [75, 75], [25, 116], [50, 116], [75, 116]],
+  },
+  fr: {
+    6: [[30, 34], [70, 34], [30, 75], [70, 75], [30, 116], [70, 116]],
+    7: [[30, 34], [70, 34], [30, 75], [70, 75], [30, 116], [70, 116], [50, 54]],
+    8: [[30, 34], [70, 34], [30, 75], [70, 75], [30, 116], [70, 116], [50, 54], [50, 96]],
+    9: [[30, 32], [70, 32], [30, 61], [70, 61], [30, 89], [70, 89], [30, 118], [70, 118], [50, 75]],
+    10: [[30, 32], [70, 32], [30, 61], [70, 61], [30, 89], [70, 89], [30, 118], [70, 118], [50, 46], [50, 104]],
   },
 };
 
-const ROBE: Record<Deck, string[]> = {
-  de: ['#c8102e', '#d18f00', '#2b2b2b', '#3f7d2c'],
-  fr: [FR_RED, FR_RED, '#1d3f7a', '#1d3f7a'],
+/** Mittel-Ornamente (Ranken) der Deutschschweizer Zahlkarten: [von, bis] */
+const ORNAMENTS: Partial<Record<Rank, [number, number][]>> = {
+  6: [[26, 124]],
+  7: [[26, 60], [90, 124]],
+  8: [[24, 126]],
 };
-
-const INK = '#1c1710';
 
 function indexColor(deck: Deck, s: Suit) {
   if (deck === 'fr') return s <= 1 ? FR_RED : FR_BLACK;
@@ -86,281 +85,271 @@ export function CardFace({ card, deck }: { card: Card; deck: Deck }) {
   const label = RANK_LABELS[deck][r];
   const color = indexColor(deck, s);
   const pips = PIPS[deck][r];
-  const swissFace = deck === 'de' && r >= 11 && r <= 13;
+  const isFace = r >= 11 && r <= 13;
+  const swiss = deck === 'de';
 
   return (
     <svg className="card-svg" viewBox="0 0 100 150" aria-hidden="true">
-      <rect x="0" y="0" width="100" height="150" rx="8" fill={deck === 'de' ? '#ffffff' : '#fffdf6'} />
+      <rect x="0" y="0" width="100" height="150" rx="8" fill="#ffffff" />
 
-      {/* Ecken (Deutschschweizer Figuren tragen stattdessen ihren Namen) */}
-      {!swissFace && (
+      {swiss && ORNAMENTS[r]?.map(([a, b]) => <Ornament key={a} y1={a} y2={b} />)}
+
+      {pips?.map(([x, y], i) => (
+        <SuitGlyph key={i} suit={s} deck={deck} x={x} y={y} size={swiss ? 22 : 20} flip={y > 76} />
+      ))}
+
+      {swiss && r === 10 && <Banner suit={s} />}
+      {swiss && r === 14 && <SwissAce suit={s} />}
+      {swiss && isFace && <SwissCourt rank={r} suit={s} />}
+
+      {!swiss && r === 14 && <FrenchAce suit={s} />}
+      {!swiss && isFace && <FrenchCourt rank={r} suit={s} />}
+
+      {/* Indizes in allen vier Ecken (Ass und Deutschschweizer Figuren ohne) */}
+      {r !== 14 && !(swiss && isFace) && (
         <>
-          <Corner label={label} color={color} suit={s} deck={deck} />
+          <Index label={label} color={color} suit={s} deck={deck} />
           <g transform="rotate(180 50 75)">
-            <Corner label={label} color={color} suit={s} deck={deck} />
+            <Index label={label} color={color} suit={s} deck={deck} />
           </g>
         </>
       )}
-
-      {pips && deck === 'de' && (s === 0 || s === 3) && <Stems pips={pips} />}
-      {pips &&
-        pips.map(([x, y], i) => (
-          <SuitGlyph key={i} suit={s} deck={deck} x={x} y={y} size={deck === 'de' ? 24 : 20} flip={deck === 'fr' && y > 76} />
-        ))}
-
-      {r === 10 && deck === 'de' && <Banner suit={s} />}
-      {r === 14 && <Ace suit={s} deck={deck} />}
-      {swissFace && <SwissFigure rank={r} suit={s} />}
-      {r >= 11 && r <= 13 && deck === 'fr' && <Figure rank={r} suit={s} deck={deck} />}
     </svg>
   );
 }
 
-function Corner({ label, color, suit, deck }: { label: string; color: string; suit: Suit; deck: Deck }) {
+function Index({ label, color, suit, deck }: { label: string; color: string; suit: Suit; deck: Deck }) {
+  const size = label.length > 1 ? 10.5 : 13;
   return (
     <g>
-      <text
-        x="11"
-        y="19"
-        textAnchor="middle"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontWeight="700"
-        fontSize={label.length > 1 ? 13 : 16}
-        fill={color}
-        letterSpacing="-1"
-      >
-        {label}
-      </text>
-      {deck === 'fr' && <SuitGlyph suit={suit} deck={deck} x={11} y={29} size={11} />}
+      {[9, 91].map((x) => (
+        <g key={x}>
+          <text x={x} y="15" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize={size} fill={color} letterSpacing="-0.8">
+            {label}
+          </text>
+          {deck === 'fr' && <SuitGlyph suit={suit} deck="fr" x={x} y={23} size={8} />}
+        </g>
+      ))}
     </g>
   );
 }
 
-/** Grüne Stiele mit Blättern, die die Rosen bzw. Eicheln einer Spalte verbinden */
-function Stems({ pips }: { pips: Pip[] }) {
-  const cols = [L, R, M]
-    .map((x) => ({ x, ys: pips.filter((p) => p[0] === x).map((p) => p[1]) }))
-    .filter((c) => c.ys.length > 1);
+/** Rankenornament mit Blättern und Blüten */
+function Ornament({ y1, y2 }: { y1: number; y2: number }) {
+  const { green, red, yellow } = DE;
+  const mid = (y1 + y2) / 2;
+  const h = y2 - y1;
+  const leaves = [0.2, 0.4, 0.6, 0.8].map((t) => y1 + h * t);
   return (
-    <g stroke={DE.ink} strokeLinecap="round">
-      {cols.map(({ x, ys }) => {
-        const top = Math.min(...ys);
-        const bottom = Math.max(...ys);
-        const d = x < 50 ? -1 : 1;
-        return (
-          <g key={x}>
-            <path d={`M${x} ${top} V${bottom + 15}`} stroke={DE.green} strokeWidth="2.6" />
-            {ys.slice(0, -1).map((y, i) => {
-              const ym = (y + ys[i + 1]) / 2;
-              return (
-                <path
-                  key={y}
-                  d={`M${x} ${ym} q${d * 9} -8 ${d * 14} -2 q${-d * 6} 7 ${-d * 14} 2 Z`}
-                  fill={DE.green}
-                  strokeWidth="1.2"
-                />
-              );
-            })}
-          </g>
-        );
+    <g stroke={INK} strokeLinejoin="round">
+      <path d={`M50 ${y1} C56 ${y1 + h * 0.25} 44 ${y1 + h * 0.4} 50 ${mid} S44 ${y2 - h * 0.25} 50 ${y2}`} stroke={green} strokeWidth="2.2" fill="none" />
+      {leaves.map((y, i) => {
+        const d = i % 2 ? 1 : -1;
+        return <path key={y} d={`M50 ${y} q${d * 7} -6 ${d * 11} -1 q${-d * 5} 6 ${-d * 11} 1 Z`} fill={green} strokeWidth="0.9" />;
       })}
+      {[y1 + 2, mid, y2 - 2].map((y) => (
+        <g key={y}>
+          {[0, 90, 180, 270].map((a) => (
+            <circle key={a} cx="50" cy={y - 3} r="2.2" fill={red} strokeWidth="0.7" transform={`rotate(${a} 50 ${y})`} />
+          ))}
+          <circle cx="50" cy={y} r="1.8" fill={yellow} strokeWidth="0.7" />
+        </g>
+      ))}
     </g>
   );
 }
 
 function Banner({ suit }: { suit: Suit }) {
-  const { ink, yellow, red, blue } = DE;
+  const { yellow, red, blue } = DE;
+  // Schräge Fahnenstange von unten links nach oben rechts, Fahne weht nach links
   return (
-    <g stroke={ink} strokeLinejoin="round">
-      <path d="M24 26 V136" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="24" cy="23" r="4.5" fill={yellow} strokeWidth="2" />
-      <path d="M26 30 C44 20 60 40 84 28 L84 102 C62 114 44 94 26 104 Z" fill="#fff" strokeWidth="2.5" />
-      <path d="M26 30 C44 20 60 40 84 28 L84 38 C60 50 44 30 26 40 Z" fill={red} strokeWidth="2" />
-      <path d="M26 94 C44 84 62 104 84 92 L84 102 C62 114 44 94 26 104 Z" fill={blue} strokeWidth="2" />
-      <SuitGlyph suit={suit} deck="de" x={55} y={66} size={34} />
+    <g stroke={INK} strokeLinejoin="round">
+      <path d="M79 22 L26 136" stroke="#8a5a12" strokeWidth="4" strokeLinecap="round" />
+      <path d="M79 22 L26 136" strokeWidth="0.8" fill="none" />
+      <circle cx="80" cy="20" r="4.5" fill={yellow} strokeWidth="1.5" />
+      <path d="M78 27 C60 16 36 44 14 32 L16 102 C32 112 44 86 49 88 Z" fill="#fff" strokeWidth="2" />
+      <path d="M78 27 C60 16 36 44 14 32 L14.3 42 C36 54 58 28 74 36 Z" fill={red} strokeWidth="1.5" />
+      <path d="M16 92 C32 102 44 78 53 79 L49 88 C44 86 32 112 16 102 Z" fill={blue} strokeWidth="1.5" />
+      <SuitGlyph suit={suit} deck="de" x={38} y={62} size={28} />
+      {/* Index 10 */}
+      <text x="9" y="15" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize="10.5" fill={INK} stroke="none">
+        10
+      </text>
+      <text x="91" y="15" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize="10.5" fill={INK} stroke="none" transform="rotate(180 91 75)">
+        10
+      </text>
     </g>
   );
 }
 
-function Ace({ suit, deck }: { suit: Suit; deck: Deck }) {
-  if (deck === 'fr') return <SuitGlyph suit={suit} deck="fr" x={50} y={75} size={46} />;
-  const { ink, yellow, blue, red } = DE;
-  const names = ['ROSEN', 'SCHELLEN', 'SCHILTEN', 'EICHELN'];
+/** Deutschschweizer Ass: zwei grosse Zeichen, verbunden durch ein geschwungenes Band */
+function SwissAce({ suit }: { suit: Suit }) {
+  const { blue, red } = DE;
+  const ribbon = 'M70 22 C96 40 22 56 50 75 S4 110 30 128';
   return (
     <g>
-      <SuitGlyph suit={suit} deck="de" x={50} y={37} size={42} />
-      <SuitGlyph suit={suit} deck="de" x={50} y={113} size={42} />
-      {/* Band in der Mitte */}
-      <g stroke={ink} strokeLinejoin="round">
-        <path d="M3 64 L16 60 H84 L97 64 L91 75 L97 86 L84 90 H16 L3 86 L9 75 Z" fill={blue} strokeWidth="2.5" />
-        <path d="M14 63 H86 V87 H14 Z" fill={yellow} strokeWidth="2" />
-        <path d="M14 63 Q8 57 3 64 M86 63 Q92 57 97 64 M14 87 Q8 93 3 86 M86 87 Q92 93 97 86" fill="none" stroke={red} strokeWidth="2" />
-        <rect x="19" y="68" width="62" height="14" rx="7" fill="#fff" strokeWidth="1.8" />
-      </g>
-      <text
-        x="50"
-        y="78.3"
-        textAnchor="middle"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontWeight="700"
-        fontSize={names[suit].length > 6 ? 8 : 9.5}
-        letterSpacing="0.6"
-        fill={ink}
-      >
-        {names[suit]}
-      </text>
+      <path d={ribbon} stroke={INK} strokeWidth="11" fill="none" strokeLinecap="round" />
+      <path d={ribbon} stroke={blue} strokeWidth="8.5" fill="none" strokeLinecap="round" />
+      <path d={ribbon} stroke={red} strokeWidth="2.5" fill="none" strokeDasharray="5 4" />
+      <SuitGlyph suit={suit} deck="de" x={34} y={38} size={42} />
+      <SuitGlyph suit={suit} deck="de" x={66} y={112} size={42} flip />
     </g>
   );
 }
 
-/** Deutschschweizer Hoffiguren: ganze Figur, Name oben; Under hält die Farbe unten, Ober oben */
-function SwissFigure({ rank, suit }: { rank: Rank; suit: Suit }) {
-  const { ink, yellow, red, green, blue } = DE;
-  const skin = '#ffd9b0';
-  const tunic = [red, blue, red, green][suit];
-  const hose = [blue, red, yellow, red][suit];
-  const label = rank === 11 ? 'UNDER' : rank === 12 ? 'OBER' : 'KÖNIG';
-  const king = rank === 13;
-  const ober = rank === 12;
-  const glyph = rank === 11 ? { x: 24, y: 114 } : rank === 12 ? { x: 24, y: 42 } : { x: 23, y: 90 };
-  const arm = rank === 11 ? 'M38 70 Q30 90 27 102' : rank === 12 ? 'M38 68 Q28 62 26 54' : 'M38 70 Q28 78 28 84';
+function FrenchAce({ suit }: { suit: Suit }) {
+  return (
+    <g>
+      <SuitGlyph suit={suit} deck="fr" x={50} y={75} size={40} />
+      {[
+        [9, 11],
+        [91, 11],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <SuitGlyph suit={suit} deck="fr" x={x} y={y} size={9} />
+          <SuitGlyph suit={suit} deck="fr" x={100 - x} y={150 - y} size={9} flip />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ------------------------------------------------------------------ Figuren (Halbfigur oben, gespiegelt unten)
+
+type FigureKind = 'under' | 'ober' | 'koenig' | 'bauer' | 'dame';
+
+interface FigureColors {
+  coat: string;
+  trim: string;
+  hat: string;
+}
+
+/** Obere Hälfte einer Hoffigur (Kopf bis Gürtel), Bereich y 18–75 */
+function HalfFigure({ kind, colors, holdAt }: { kind: FigureKind; colors: FigureColors; holdAt?: Pip }) {
+  const { yellow } = DE;
+  const king = kind === 'koenig';
+  const queen = kind === 'dame';
+  const { coat, trim, hat } = colors;
+  // Arm zum Farbzeichen (falls die Figur es hält), sonst angewinkelt
+  const leftArm = holdAt ? `M36 56 Q${holdAt[0] + 2} ${Math.max(holdAt[1] + 14, 56)} ${holdAt[0] + 3} ${holdAt[1] + 6}` : 'M36 56 Q28 64 33 72';
 
   return (
-    <g stroke={ink} strokeLinejoin="round" strokeLinecap="round">
-      <text x="9" y="17" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="700" fontSize="12" letterSpacing="0.6" fill={ink} stroke="none">
-        {label}
-      </text>
+    <g stroke={INK} strokeLinejoin="round" strokeLinecap="round">
+      {/* Mantel / Haare hinter dem Körper */}
+      {king && <path d="M28 75 L32 50 Q50 42 68 50 L72 75 Z" fill={hat} strokeWidth="1.6" />}
+      {queen && <path d="M38 40 Q36 24 50 22 Q64 24 62 40 L66 62 Q50 56 34 62 Z" fill="#7a3d12" strokeWidth="1.4" />}
 
-      {/* Mantel des Königs */}
-      {king && <path d="M37 60 Q20 100 26 140 H74 Q80 100 63 60 Z" fill={blue} strokeWidth="2" />}
-
-      {/* Beine & Schuhe */}
-      <path d="M43 104 V131 M57 104 V131" stroke={hose} strokeWidth="9" />
-      <path d="M38.5 104 V131 M47.5 104 V131 M52.5 104 V131 M61.5 104 V131" strokeWidth="1.2" fill="none" />
-      <path d="M36 138 Q37 131 43 131 Q48 131 48 138 Z M52 138 Q52 131 57 131 Q63 131 64 138 Z" fill={ink} strokeWidth="1" />
-
-      {/* Rock */}
-      <path d="M36 62 Q50 56 64 62 L68 106 Q50 112 32 106 Z" fill={tunic} strokeWidth="2.2" />
-      <path d="M44 62 L50 78 L56 62" fill={yellow} strokeWidth="1.5" />
-      <rect x="34" y="86" width="32" height="5" fill={yellow} strokeWidth="1.5" />
-      {[80, 96, 102].map((y) => (
-        <circle key={y} cx="50" cy={y} r="1.4" fill={yellow} strokeWidth="0.8" />
+      {/* Oberkörper */}
+      <path d="M33 75 L35 52 Q50 45 65 52 L67 75 Z" fill={coat} strokeWidth="1.8" />
+      <path d="M44 52 L50 63 L56 52" fill={trim} strokeWidth="1.3" />
+      <path d="M50 63 V75" strokeWidth="1" />
+      {[67, 72].map((y) => (
+        <circle key={y} cx="50" cy={y} r="1.2" fill={yellow} strokeWidth="0.6" />
       ))}
-      {king && <path d="M32 106 Q50 112 68 106" stroke="#fff" strokeWidth="4" strokeDasharray="2 3" fill="none" />}
+      <path d="M35 60 Q50 64 65 60" stroke={trim} strokeWidth="2.5" fill="none" />
 
       {/* Arme */}
-      <path d={arm} stroke={tunic} strokeWidth="8" fill="none" />
-      <path d={arm} strokeWidth="1.2" fill="none" />
-      <path d="M62 70 Q72 82 66 96" stroke={tunic} strokeWidth="8" fill="none" />
-      <path d="M62 70 Q72 82 66 96" strokeWidth="1.2" fill="none" />
-      <circle cx="66" cy="98" r="3.2" fill={skin} strokeWidth="1.2" />
+      <path d={leftArm} stroke={coat} strokeWidth="7" fill="none" />
+      <path d={leftArm} strokeWidth="1" fill="none" />
+      <path d="M64 56 Q72 64 67 72" stroke={coat} strokeWidth="7" fill="none" />
+      <path d="M64 56 Q72 64 67 72" strokeWidth="1" fill="none" />
+      {king && (
+        <g>
+          <path d="M70 72 L74 30" stroke={yellow} strokeWidth="3" />
+          <path d="M70 72 L74 30" strokeWidth="0.6" fill="none" />
+          <circle cx="74" cy="28" r="3" fill={yellow} strokeWidth="1" />
+        </g>
+      )}
 
       {/* Kopf */}
-      <circle cx="50" cy="46" r="10" fill={skin} strokeWidth="2" />
-      <circle cx="46.5" cy="45" r="1.2" fill={ink} stroke="none" />
-      <circle cx="53.5" cy="45" r="1.2" fill={ink} stroke="none" />
-      <path d="M50 47 V50" strokeWidth="1" />
-      {king ? (
-        <path d="M41 49 Q42 62 50 64 Q58 62 59 49 Q55 54 50 54 Q45 54 41 49 Z" fill="#8b5a2b" strokeWidth="1.2" />
+      <circle cx="50" cy="37" r="9" fill={SKIN} strokeWidth="1.6" />
+      <circle cx="46.8" cy="36" r="1.1" fill={INK} stroke="none" />
+      <circle cx="53.2" cy="36" r="1.1" fill={INK} stroke="none" />
+      <path d="M50 37.5 V40" strokeWidth="0.9" />
+      {king || kind === 'ober' ? (
+        <path d="M41.5 40 Q42 51 50 53 Q58 51 58.5 40 Q55 44.5 50 44.5 Q45 44.5 41.5 40 Z" fill="#8b5a2b" strokeWidth="1" />
       ) : (
-        <path d="M45.5 51 Q50 54.5 54.5 51" fill="none" strokeWidth="1.4" />
+        <path d="M46 41.5 Q50 44 54 41.5" fill="none" strokeWidth="1.1" />
       )}
 
       {/* Kopfbedeckung */}
-      {rank === 11 && (
+      {kind === 'under' && (
         <g>
-          <path d="M39 40 Q42 24 58 28 Q64 30 67 38 Q52 32 39 40 Z" fill={red} strokeWidth="1.8" />
-          <circle cx="67" cy="38" r="3" fill={yellow} strokeWidth="1.2" />
+          <path d="M40 32 Q42 18 56 20 Q63 22 67 30 Q53 25 40 32 Z" fill={hat} strokeWidth="1.5" />
+          <circle cx="67" cy="30" r="2.6" fill={yellow} strokeWidth="1" />
         </g>
       )}
-      {ober && (
+      {kind === 'bauer' && <path d="M41 32 Q41 22 50 21 Q59 22 59 32 Z" fill={hat} strokeWidth="1.5" />}
+      {kind === 'ober' && (
         <g>
-          <ellipse cx="50" cy="37" rx="17" ry="4" fill={ink} strokeWidth="1" />
-          <path d="M42 37 Q42 25 50 24 Q58 25 58 37 Z" fill={tunic} strokeWidth="1.8" />
-          <path d="M57 28 Q68 16 80 20 Q70 22 60 32" fill="#fff" strokeWidth="1.4" />
-        </g>
-      )}
-      {king && <path d="M39 39 L39 26 L44.5 32 L50 23 L55.5 32 L61 26 L61 39 Z" fill={yellow} strokeWidth="1.8" />}
-
-      {/* Farbzeichen in der Hand */}
-      <SuitGlyph suit={suit} deck="de" x={glyph.x} y={glyph.y} size={26} />
-    </g>
-  );
-}
-
-/** Stilisierte Hoffigur: Under/Bube (11), Ober/Dame (12), König (13) */
-function Figure({ rank, suit, deck }: { rank: Rank; suit: Suit; deck: Deck }) {
-  const robe = ROBE[deck][suit];
-  const skin = '#f3cfa4';
-  const gold = '#f2b705';
-  const queen = deck === 'fr' && rank === 12;
-  const king = rank === 13;
-
-  // Position des Farbzeichens: Under unten, Ober oben (wie auf Deutschschweizer Karten)
-  const glyph =
-    deck === 'de'
-      ? rank === 11
-        ? { x: 70, y: 106, size: 24 }
-        : rank === 12
-          ? { x: 72, y: 38, size: 24 }
-          : { x: 50, y: 88, size: 18 }
-      : { x: 28, y: 36, size: 14 };
-
-  return (
-    <g>
-      <rect x="18" y="24" width="64" height="104" rx="4" fill="#fbf3dc" stroke="#d8ccb0" strokeWidth="1.2" />
-      {/* Beine */}
-      {!queen && (
-        <>
-          <rect x="41" y="112" width="7" height="14" fill="#3b2a1a" />
-          <rect x="52" y="112" width="7" height="14" fill="#3b2a1a" />
-        </>
-      )}
-      {/* Gewand */}
-      <path
-        d={queen ? 'M36 70 Q50 64 64 70 L76 126 Q50 130 24 126 Z' : 'M35 70 Q50 64 65 70 L71 114 Q50 119 29 114 Z'}
-        fill={robe}
-        stroke={INK}
-        strokeWidth="1.4"
-      />
-      <path d="M44 70 L50 86 L56 70" fill="#fbf3dc" stroke={INK} strokeWidth="1" />
-      <rect x="32" y="93" width="36" height="4" fill={gold} stroke={INK} strokeWidth="0.8" />
-      {king && <path d="M29 114 Q50 119 71 114" stroke="#fff" strokeWidth="3" fill="none" strokeDasharray="2 2" />}
-      {/* Arme */}
-      <path d="M36 73 Q26 86 33 100" stroke={robe} strokeWidth="7" fill="none" strokeLinecap="round" />
-      <path d="M36 73 Q26 86 33 100" stroke={INK} strokeWidth="1" fill="none" />
-      <path
-        d={deck === 'de' && rank === 12 ? 'M64 73 Q72 60 70 48' : deck === 'de' && rank === 11 ? 'M64 73 Q72 86 68 98' : 'M64 73 Q74 86 67 100'}
-        stroke={robe}
-        strokeWidth="7"
-        fill="none"
-        strokeLinecap="round"
-      />
-      {/* Kopf */}
-      {queen && <path d="M38 58 Q36 44 50 42 Q64 44 62 58 L64 76 Q50 70 36 76 Z" fill="#6b3a1a" />}
-      <circle cx="50" cy="57" r="9.5" fill={skin} stroke={INK} strokeWidth="1.2" />
-      <circle cx="46.5" cy="56" r="1.1" fill={INK} />
-      <circle cx="53.5" cy="56" r="1.1" fill={INK} />
-      <path d="M47 61 Q50 63 53 61" stroke={INK} strokeWidth="0.9" fill="none" />
-      {king && <path d="M41 60 Q42 72 50 74 Q58 72 59 60 Q55 64 50 64 Q45 64 41 60 Z" fill="#8b5a2b" stroke={INK} strokeWidth="0.8" />}
-      {rank === 11 && !queen && <path d="M40 52 Q41 41 50 40 Q59 41 60 52 Q50 48 40 52 Z" fill={robe} stroke={INK} strokeWidth="1" />}
-      {rank === 12 && !queen && (
-        <g>
-          <ellipse cx="50" cy="49" rx="15" ry="3.2" fill={robe} stroke={INK} strokeWidth="1" />
-          <path d="M42 49 Q43 38 50 37 Q57 38 58 49 Z" fill={robe} stroke={INK} strokeWidth="1" />
-          <path d="M56 40 Q66 30 74 34" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <ellipse cx="50" cy="29" rx="15" ry="3.4" fill={hat} strokeWidth="1" />
+          <path d="M43 29 Q43 19 50 18 Q57 19 57 29 Z" fill={hat} strokeWidth="1.5" />
+          <path d="M56 22 Q66 12 76 15 Q68 17 59 26" fill="#fff" strokeWidth="1.2" />
         </g>
       )}
       {(king || queen) && (
         <path
-          d={queen ? 'M42 48 L44 42 L47 45 L50 40 L53 45 L56 42 L58 48 Z' : 'M39 50 L39 39 L44.5 44 L50 35 L55.5 44 L61 39 L61 50 Z'}
-          fill={gold}
-          stroke={INK}
-          strokeWidth="1"
+          d={queen ? 'M42 29 L43.5 22 L47 26 L50 20 L53 26 L56.5 22 L58 29 Z' : 'M40 30 L40 19 L45 24 L50 16 L55 24 L60 19 L60 30 Z'}
+          fill={yellow}
+          strokeWidth="1.4"
         />
       )}
-      {/* Farbzeichen */}
-      <SuitGlyph suit={suit} deck={deck} x={glyph.x} y={glyph.y} size={glyph.size} />
+    </g>
+  );
+}
+
+/** Deutschschweizer Hoffiguren: Name oben links, doppelköpfig, Farbzeichen je nach Rang */
+function SwissCourt({ rank, suit }: { rank: Rank; suit: Suit }) {
+  const { red, blue, green, yellow } = DE;
+  const kind: FigureKind = rank === 11 ? 'under' : rank === 12 ? 'ober' : 'koenig';
+  const label = rank === 11 ? 'UNDER' : rank === 12 ? 'OBER' : 'KÖNIG';
+  const coats = [red, blue, red, green];
+  const colors: FigureColors = { coat: coats[suit], trim: yellow, hat: kind === 'koenig' ? blue : red };
+  // König: Zeichen oben rechts; Ober: hochgehalten links; Under: tief links
+  const pip: Pip = rank === 13 ? [80, 30] : rank === 12 ? [22, 36] : [22, 66];
+  const holds = rank !== 13;
+
+  const half = (
+    <g>
+      <HalfFigure kind={kind} colors={colors} holdAt={holds ? pip : undefined} />
+      <SuitGlyph suit={suit} deck="de" x={pip[0]} y={pip[1]} size={rank === 13 ? 16 : 20} />
+      <text x="7" y="13" fontFamily={SERIF} fontWeight="700" fontSize="9" letterSpacing="0.4" fill={INK}>
+        {label}
+      </text>
+    </g>
+  );
+
+  return (
+    <g>
+      {half}
+      <g transform="rotate(180 50 75)">{half}</g>
+      <path d="M14 75 H86" stroke={INK} strokeWidth="1" />
+    </g>
+  );
+}
+
+/** Französische Hoffiguren im Rahmen, doppelköpfig */
+function FrenchCourt({ rank, suit }: { rank: Rank; suit: Suit }) {
+  const red = suit <= 1;
+  const kind: FigureKind = rank === 11 ? 'bauer' : rank === 12 ? 'dame' : 'koenig';
+  const colors: FigureColors = red
+    ? { coat: FR_RED, trim: DE.yellow, hat: '#1d3f7a' }
+    : { coat: '#1d3f7a', trim: DE.yellow, hat: FR_RED };
+
+  const half = (
+    <g>
+      <HalfFigure kind={kind} colors={colors} />
+      <SuitGlyph suit={suit} deck="fr" x={26} y={28} size={11} />
+    </g>
+  );
+  return (
+    <g>
+      <rect x="17" y="16" width="66" height="118" fill="#fbf3dc" stroke={INK} strokeWidth="1" />
+      <svg x="17" y="16" width="66" height="118" viewBox="17 16 66 118">
+        {half}
+        <g transform="rotate(180 50 75)">{half}</g>
+      </svg>
+      <path d="M17 75 H83" stroke={INK} strokeWidth="0.8" />
     </g>
   );
 }

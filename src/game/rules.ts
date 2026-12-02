@@ -15,7 +15,7 @@ export const RANK_LABELS: Record<Deck, Record<Rank, string>> = {
 
 export const RANK_NAMES: Record<Deck, Record<Rank, string>> = {
   de: { 6: 'Sechs', 7: 'Sieben', 8: 'Acht', 9: 'Nüün', 10: 'Banner', 11: 'Under', 12: 'Ober', 13: 'König', 14: 'Ass' },
-  fr: { 6: 'Sechs', 7: 'Sieben', 8: 'Acht', 9: 'Nüün', 10: 'Zehn', 11: 'Bube', 12: 'Dame', 13: 'König', 14: 'Ass' },
+  fr: { 6: 'Sechs', 7: 'Sieben', 8: 'Acht', 9: 'Nüün', 10: 'Zehn', 11: 'Bauer', 12: 'Dame', 13: 'König', 14: 'Ass' },
 };
 
 export function trumpName(t: Trump, deck: Deck): string {

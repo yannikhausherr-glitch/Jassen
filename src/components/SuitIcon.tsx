@@ -115,10 +115,10 @@ function SwissSuit({ suit }: { suit: Suit }) {
     case 2: // Schilten: Wappenschild
       return (
         <g stroke={ink} strokeLinejoin="round">
-          <path d="M12 8 H88 V46 C88 72 70 86 50 95 C30 86 12 72 12 46 Z" fill={yellow} strokeWidth="3.5" />
-          <path d="M12 8 H88 V28 H12 Z" fill={red} strokeWidth="2.5" />
-          <path d="M12 28 H88 V44 H12 Z" fill={ink} strokeWidth="0" />
-          <path d="M24 56 H76 C72 72 63 80 50 86 C37 80 28 72 24 56 Z" fill={red} strokeWidth="2.5" />
+          <path d="M14 8 H86 V46 C86 72 70 86 50 95 C30 86 14 72 14 46 Z" fill={yellow} strokeWidth="3.5" />
+          <path d="M40 8 H60 V92 C56 93.5 53 94.5 50 95 C47 94.5 44 93.5 40 92 Z" fill={DE.blue} strokeWidth="2.5" />
+          <path d="M14 34 H86 V48 H14 Z" fill={red} strokeWidth="2.5" />
+          <path d="M14 8 H86 V46 C86 72 70 86 50 95 C30 86 14 72 14 46 Z" fill="none" strokeWidth="3.5" />
         </g>
       );
     case 3: // Eicheln: gelbe Frucht mit grüner, genetzter Kappe
