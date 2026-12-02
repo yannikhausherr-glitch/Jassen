@@ -115,7 +115,7 @@ export function SettingsForm({ value, onChange, disabled }: Props) {
               onChange={(multipliers) => onChange({ multipliers })}
               options={[
                 { value: 'simple', label: 'Einfach', hint: 'alles ×1' },
-                { value: 'classic', label: 'Klassisch', hint: value.deck === 'de' ? 'Schellen/Schilten ×2, Obe/Unde/Slalom ×3' : 'Schaufel/Kreuz ×2, Obe/Unde/Slalom ×3' },
+                { value: 'classic', label: 'Klassisch', hint: value.deck === 'de' ? 'Schellen/Schilten ×2, Obe/Unde ×3, Slalom ×4' : 'Schaufel/Kreuz ×2, Obe/Unde ×3, Slalom ×4' },
               ]}
             />
           </div>

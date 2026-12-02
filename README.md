@@ -7,7 +7,7 @@ Online mit Freunden jassen – im Browser, auf Handy und Desktop.
 - **Trumpf:** alle vier Farben, Obenabe, Undenufe, **Slalom** (Stiche abwechselnd Obenabe/Undenufe, Start wählbar), Schieben zum Partner
 - **Regeln:** Farbe angeben, Buur muss nicht angegeben werden, kein Untertrumpfen, Match (+100), letzter Stich (+5)
 - **Weisen ist freiwillig:** Beim ersten Ausspielen zeigt die App deine Weise an, du wählst, welche du weisen willst. Stöck wird automatisch gezählt.
-- **Zählweise:** einfach oder klassisch (×2 / ×3; Obenabe, Undenufe, Slalom ×3), Zielpunkte 1000–5000
+- **Zählweise:** einfach oder klassisch (×2 / ×3; Obenabe, Undenufe ×3, Slalom ×4), Zielpunkte 1000–5000
 - **Bots** füllen leere Plätze auf oder übernehmen, wenn jemand den Tisch verlässt
 - **Übungsmodus** gegen 3 Bots – funktioniert auch ohne Datenbank
 

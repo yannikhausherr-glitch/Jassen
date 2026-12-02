@@ -42,7 +42,8 @@ export function cardName(c: Card, deck: Deck): string {
 /** Multiplikator für eine Runde */
 export function multiplier(t: Trump, deck: Deck, mode: Multipliers): number {
   if (mode === 'simple') return 1;
-  if (t === 'obe' || t === 'unde' || t === 'slalomObe' || t === 'slalomUnde') return 3;
+  if (t === 'slalomObe' || t === 'slalomUnde') return 4;
+  if (t === 'obe' || t === 'unde') return 3;
   // Klassisch: DE Rosen/Eicheln ×1, Schellen/Schilten ×2 — FR Herz/Ecke ×1, Schaufel/Kreuz ×2
   const table = deck === 'de' ? [1, 2, 2, 1] : [1, 1, 2, 2];
   return table[t];
