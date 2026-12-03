@@ -138,10 +138,39 @@ function SwissSuit({ suit }: { suit: Suit }) {
   }
 }
 
+/** Pfeil für Obenabe (von oben nach unten = ↓) bzw. Undenufe (von unten nach oben = ↑) */
+function Arrow({ dir, x }: { dir: 'obe' | 'unde'; x: number }) {
+  const d = dir === 'obe' ? `M${x} 5.5 V17.5 M${x - 5} 12.5 L${x} 17.5 L${x + 5} 12.5` : `M${x} 18.5 V6.5 M${x - 5} 11.5 L${x} 6.5 L${x + 5} 11.5`;
+  return <path d={d} stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+}
+
 export function TrumpIcon({ trump, deck, size = 22 }: { trump: Trump; deck: Deck; size?: number }) {
-  if (trump === 'obe') return <span className="ou-icon" title="Obenabe">▲</span>;
-  if (trump === 'unde') return <span className="ou-icon" title="Undenufe">▼</span>;
-  if (trump === 'slalomObe') return <span className="ou-icon slalom" title="Slalom (beginnt Obenabe)"><span>▲</span><span>▼</span></span>;
-  if (trump === 'slalomUnde') return <span className="ou-icon slalom" title="Slalom (beginnt Undenufe)"><span>▼</span><span>▲</span></span>;
+  if (trump === 'obe' || trump === 'unde') {
+    return (
+      <svg className="ou-icon" viewBox="0 0 24 24" width={size} height={size} aria-label={trump === 'obe' ? 'Obenabe' : 'Undenufe'}>
+        <title>{trump === 'obe' ? 'Obenabe' : 'Undenufe'}</title>
+        <circle cx="12" cy="12" r="12" fill="#17211c" />
+        <Arrow dir={trump} x={12} />
+      </svg>
+    );
+  }
+  if (trump === 'slalomObe' || trump === 'slalomUnde') {
+    // Slalom: Pfeile in Spielreihenfolge, links = erster Stich
+    const [a, b]: ('obe' | 'unde')[] = trump === 'slalomObe' ? ['obe', 'unde'] : ['unde', 'obe'];
+    const label = trump === 'slalomObe' ? 'Slalom, beginnt Obenabe' : 'Slalom, beginnt Undenufe';
+    return (
+      <svg className="ou-icon" viewBox="0 0 40 24" width={(size * 40) / 24} height={size} aria-label={label}>
+        <title>{label}</title>
+        <rect x="0" y="0" width="40" height="24" rx="12" fill="#17211c" />
+        <Arrow dir={a} x={13} />
+        <Arrow dir={b} x={27} />
+      </svg>
+    );
+  }
   return <SuitIcon suit={trump} deck={deck} size={size} />;
+}
+
+/** Kleines Richtungssymbol für den aktuellen Stich */
+export function DirectionIcon({ dir, size = 18 }: { dir: 'obe' | 'unde'; size?: number }) {
+  return <TrumpIcon trump={dir} deck="de" size={size} />;
 }

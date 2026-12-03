@@ -1,4 +1,5 @@
-import { coiffeurRowName, coiffeurRows, isTeamMode, meldLabel, trumpName } from '../game/rules';
+import { coiffeurRowName, coiffeurRows, isTeamMode, meldsText, trumpName } from '../game/rules';
+import { teamNames } from './names';
 import type { GameState } from '../game/types';
 import { TrumpIcon } from './SuitIcon';
 
@@ -22,11 +23,8 @@ export function RoundSummary({ state, mySeat, isHost, historyOnly, onNext, onRes
   const last = history[history.length - 1];
   const gameOver = state.phase === 'gameOver' && !historyOnly;
   const name = (seat: number) => state.seats[seat]?.name ?? `Platz ${seat + 1}`;
-  const teamName = (t: number) => {
-    const names = `${name(t)} & ${name(t + 2)}`;
-    if (mySeat < 0) return names;
-    return t === mySeat % 2 ? `Wir (${names})` : `Ihr (${names})`;
-  };
+  const teamName = (t: number) => teamNames(state, t);
+  const teamShort = (t: number) => teamNames(state, t, true);
 
   let title = historyOnly ? 'Punkte' : `Runde ${state.round} beendet`;
   if (gameOver && state.winner) {
@@ -59,8 +57,8 @@ export function RoundSummary({ state, mySeat, isHost, historyOnly, onNext, onRes
                 {last.match !== undefined && <li className="highlight-line">Match für {teamName(last.match)}! (+100)</li>}
                 {last.weis && (
                   <li className="small">
-                    Weis: {last.weis.entries.flatMap((e) => e.melds.map((m) => `${meldLabel(m, deck)} (${name(e.seat)})`)).join(', ')} = +
-                    {last.weis.points}
+                    Weis für {teamName(last.weis.team)}:{' '}
+                    {last.weis.entries.map((e) => `${name(e.seat)}: ${meldsText(e.melds, deck)}`).join(' · ')} = +{last.weis.points}
                   </li>
                 )}
                 {last.stoeck !== null && last.stoeck !== undefined && <li className="small">Stöck: {name(last.stoeck)} (+20)</li>}
@@ -127,8 +125,8 @@ export function RoundSummary({ state, mySeat, isHost, historyOnly, onNext, onRes
               <tr>
                 <th>Tafel</th>
                 <th>×</th>
-                <th>{mySeat >= 0 ? (mySeat % 2 === 0 ? 'Wir' : 'Ihr') : 'T1'}</th>
-                <th>{mySeat >= 0 ? (mySeat % 2 === 1 ? 'Wir' : 'Ihr') : 'T2'}</th>
+                <th className="team-head team-0">{teamShort(0)}</th>
+                <th className="team-head team-1">{teamShort(1)}</th>
               </tr>
             </thead>
             <tbody>
@@ -166,8 +164,8 @@ export function RoundSummary({ state, mySeat, isHost, historyOnly, onNext, onRes
                   <th>Trumpf</th>
                   {schieber ? (
                     <>
-                      <th>{mySeat >= 0 ? (mySeat % 2 === 0 ? 'Wir' : 'Ihr') : 'T1'}</th>
-                      <th>{mySeat >= 0 ? (mySeat % 2 === 1 ? 'Wir' : 'Ihr') : 'T2'}</th>
+                      <th className="team-head team-0">{teamShort(0)}</th>
+                      <th className="team-head team-1">{teamShort(1)}</th>
                     </>
                   ) : (
                     [0, 1, 2, 3].map((s) => <th key={s}>{name(s)}</th>)

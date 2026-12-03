@@ -6,6 +6,7 @@ import {
   coiffeurRows,
   findMelds,
   isSlalom,
+  meldsText,
   legalCards,
   multiplier,
   newDeck,
@@ -282,7 +283,7 @@ function playCard(s: GameState, seat: number, action: Extract<Action, { type: 'p
     if (melds.length) {
       const pts = melds.reduce((a, m) => a + m.points, 0);
       next.declaredWeis = [...(s.declaredWeis ?? []).filter((w) => w.seat !== seat), { seat, melds }];
-      next = withEvent(next, `${nameOf(s, seat)} weist ${pts}`);
+      next = withEvent(next, `${nameOf(s, seat)} weist ${pts}: ${meldsText(melds, s.settings.deck)}`);
     }
   }
 
@@ -325,8 +326,7 @@ function playCard(s: GameState, seat: number, action: Extract<Action, { type: 'p
     const weis = evaluateWeis(next, s.leader);
     next = { ...next, weis };
     if (weis) {
-      const names = weis.entries.map((e) => nameOf(s, e.seat)).join(' & ');
-      next = withEvent(next, `Weis für ${names}: +${weis.points}`);
+      next = withEvent(next, `Weis zählt für ${nameOf(s, weis.team)} & ${nameOf(s, weis.team + 2)}: +${weis.points}`);
     }
   }
 

@@ -550,9 +550,47 @@ code {
 }
 
 .slalom-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+.direction-chip {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  z-index: 6;
+}
+
+.weis-line {
+  opacity: 0.85;
+}
+
+.weis-line.counts {
+  opacity: 1;
+}
+
+.weis-void {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.weis-total {
+  margin-top: 0.15rem;
+  color: var(--accent);
 }
 
 .mult {
@@ -564,31 +602,10 @@ code {
   font-weight: 800;
 }
 
-.ou-icon.slalom,
-.trump-option .ou-icon.slalom {
-  display: inline-flex;
-  align-items: center;
-  height: 1.6em;
-  width: auto;
-  padding: 0 0.45em;
-  border-radius: 999px;
-  font-size: 0.7em;
-  gap: 0.1em;
-}
-
-.trump-option .ou-icon.slalom {
-  font-size: 0.85rem;
-}
-
 .ou-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: 50%;
-  background: var(--text);
-  color: #fff;
-  font-size: 0.8em;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
 }
 
 .scorebar {
@@ -606,15 +623,39 @@ code {
 
 .score {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.score-value {
+  display: flex;
   align-items: baseline;
   gap: 0.3rem;
 }
 
+.score.mine .score-label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .score-label {
-  font-size: 0.72rem;
-  opacity: 0.8;
-  text-transform: uppercase;
+  font-size: 0.68rem;
+  opacity: 0.9;
   font-weight: 700;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-head.team-0 {
+  color: var(--team0);
+}
+
+.team-head.team-1 {
+  color: var(--team1);
 }
 
 .score.team-0 .score-label {
@@ -802,10 +843,15 @@ code {
   opacity: 0.75;
 }
 
+.weis-banner {
+  border-radius: 12px !important;
+  line-height: 1.4;
+}
+
 .weis-banner,
 .predict-banner {
   position: absolute;
-  bottom: 6px;
+  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.35);
@@ -1030,11 +1076,7 @@ code {
   color: var(--text);
 }
 
-.trump-option .ou-icon {
-  font-size: 1.15rem;
-  width: 34px;
-  height: 34px;
-}
+
 
 .trump-option:hover {
   border-color: var(--primary);
@@ -1288,5 +1330,12 @@ code {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Handy: bei Slalom zeigt das Symbol alles Nötige, der Name braucht zu viel Platz */
+@media (max-width: 560px) {
+  .trump-badge.is-slalom .trump-name {
+    display: none;
   }
 }

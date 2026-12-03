@@ -121,6 +121,41 @@ describe('Simulation', () => {
     expect(last.cardPoints[0] + last.cardPoints[1]).toBe(total + 5 + (last.match !== undefined ? 100 : 0));
   });
 
+  it('Slalom: Startrichtung gilt im ersten Stich, danach wird gewechselt', () => {
+    const fixed: Card[][] = [
+      [C(0, 10), C(1, 9)],
+      [C(0, 6), C(1, 7)],
+      [C(0, 14), C(1, 14)],
+      [C(0, 8), C(1, 6)],
+    ];
+    const run = (trump: 'slalomObe' | 'slalomUnde') => {
+      let s = createGame('me', 'Ich');
+      for (const seat of [1, 2, 3]) s = applyAction(s, { type: 'addBot', by: 'me', seat });
+      s = applyAction(s, { type: 'start', by: 'me' });
+      const rest = newDeck().filter((c) => !fixed.flat().some((f) => f.s === c.s && f.r === c.r) && c.s >= 2);
+      const hands = fixed.map((h, i) => [...h, ...rest.slice(i * 7, i * 7 + 7)]);
+      s = { ...s, hands, chooser: 0, leader: 0, turn: 0, pushed: false };
+      s = applyAction(s, { type: 'chooseTrump', by: 'me', trump });
+      const ids = s.seats.map((p) => p!.id);
+      // Stich 1: Rosen 10, 6, Ass, 8
+      for (const [seat, card] of [[0, C(0, 10)], [1, C(0, 6)], [2, C(0, 14)], [3, C(0, 8)]] as const) {
+        s = applyAction(s, { type: 'play', by: ids[seat], card });
+      }
+      const first = s.lastTrick!.winner;
+      // Stich 2: Gewinner spielt aus – Schellen 7, Ass, 6, 9 (in Spielreihenfolge ab Gewinner)
+      const second: Record<number, Card> = { 0: C(1, 9), 1: C(1, 7), 2: C(1, 14), 3: C(1, 6) };
+      for (let k = 0; k < 4; k++) {
+        const seat = (first + k) % 4;
+        s = applyAction(s, { type: 'play', by: ids[seat], card: second[seat] });
+      }
+      return [first, s.lastTrick!.winner];
+    };
+    // Undenufe zuerst: Rosen 6 gewinnt (Platz 1), dann Obenabe: Schellen Ass gewinnt (Platz 2)
+    expect(run('slalomUnde')).toEqual([1, 2]);
+    // Obenabe zuerst: Rosen Ass gewinnt (Platz 2), dann Undenufe: Schellen 6 gewinnt (Platz 3)
+    expect(run('slalomObe')).toEqual([2, 3]);
+  });
+
   it('Slalom lässt sich abschalten', () => {
     let s = createGame('host', 'Host');
     s = applyAction(s, { type: 'settings', by: 'host', settings: { slalom: false } });

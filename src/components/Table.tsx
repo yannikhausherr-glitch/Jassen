@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { currentTrump, openCoiffeurTrumps, pendingSeats, seatOf } from '../game/engine';
-import { coiffeurRowOf, coiffeurRows, isSlalom, isTeamMode, legalCards, meldLabel, multiplier, sameCard, sortHand, trumpName } from '../game/rules';
+import { coiffeurRowOf, coiffeurRows, isSlalom, isTeamMode, legalCards, meldLabel, meldShort, meldsText, multiplier, sameCard, sortHand, trumpName } from '../game/rules';
 import type { Action, Card, GameState, Trump } from '../game/types';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { RoundSummary } from './RoundSummary';
-import { TrumpIcon } from './SuitIcon';
+import { DirectionIcon, TrumpIcon } from './SuitIcon';
+import { playerName, teamNames } from './names';
 
 interface Props {
   state: GameState;
@@ -61,7 +62,8 @@ export function Table({ state, playerId, code, dispatch, onExit, status }: Props
   const play = (card: Card) =>
     dispatch({ type: 'play', by: playerId, card, ...(canWeis && weisPick.length ? { weis: weisPick } : {}) });
 
-  const teamLabel = (t: number) => (spectator ? `Team ${t + 1}` : t === mySeat % 2 ? 'Wir' : 'Ihr');
+  const teamLabel = (t: number) => teamNames(state, t, true);
+  const slalomNow = state.trump !== null && isSlalom(state.trump) && state.phase === 'play' ? (currentTrump(state) as 'obe' | 'unde') : null;
   const coiffeurTable = coiffeurRows(settings);
   // Faktor einer Ansage: Coiffeur = Zeile der Tafel, Schieber = Zählweise
   const multFor = (t: Trump) =>
@@ -77,14 +79,14 @@ export function Table({ state, playerId, code, dispatch, onExit, status }: Props
         <button className="icon-btn" onClick={() => setConfirmExit(true)} aria-label="Spiel verlassen">
           ✕
         </button>
-        <div className="trump-badge" title="Trumpf">
+        <div className={`trump-badge ${state.trump !== null && isSlalom(state.trump) ? "is-slalom" : ""}`} title={state.trump !== null ? trumpName(state.trump, deck) : "Trumpf"}>
           {state.trump !== null ? (
             <>
               <TrumpIcon trump={state.trump} deck={deck} />
               <span className="trump-name">{isSlalom(state.trump) ? 'Slalom' : trumpName(state.trump, deck)}</span>
-              {isSlalom(state.trump) && state.phase === 'play' && (
-                <span className="slalom-now" title={currentTrump(state) === 'obe' ? 'Dieser Stich: Obenabe' : 'Dieser Stich: Undenufe'}>
-                  jetzt {currentTrump(state) === 'obe' ? '▲' : '▼'}
+              {slalomNow && (
+                <span className="slalom-now" title={slalomNow === 'obe' ? 'Dieser Stich: Obenabe' : 'Dieser Stich: Undenufe'}>
+                  jetzt <DirectionIcon dir={slalomNow} size={16} />
                 </span>
               )}
               {mult > 1 && <span className="mult">×{mult}</span>}
@@ -96,10 +98,12 @@ export function Table({ state, playerId, code, dispatch, onExit, status }: Props
         <button className="scorebar" onClick={() => setShowScores(true)} aria-label="Punkte anzeigen">
           {teams ? (
             [0, 1].map((t) => (
-              <span key={t} className={`score team-${t}`}>
-                <span className="score-label">{teamLabel(t)}</span>
-                <strong>{state.scores[t]}</strong>
-                {state.phase === 'play' && <span className="score-live">+{state.cardPoints[t]}</span>}
+              <span key={t} className={`score team-${t} ${!spectator && t === mySeat % 2 ? 'mine' : ''}`}>
+                <span className="score-label" title={teamNames(state, t)}>{teamLabel(t)}</span>
+                <span className="score-value">
+                  <strong>{state.scores[t]}</strong>
+                  {state.phase === 'play' && <span className="score-live">+{state.cardPoints[t]}</span>}
+                </span>
               </span>
             ))
           ) : (
@@ -141,15 +145,32 @@ export function Table({ state, playerId, code, dispatch, onExit, status }: Props
               highlight={!!showingLast && state.lastTrick!.winner === p.seat}
             />
           ))}
+          {slalomNow && (
+            <div className="direction-chip">
+              <DirectionIcon dir={slalomNow} size={16} /> Stich {state.tricksPlayed + 1}: {slalomNow === 'obe' ? 'Obenabe' : 'Undenufe'}
+            </div>
+          )}
           {state.phase === 'play' && state.trick.length === 0 && !state.lastTrick && (
             <div className="trick-hint">{myTurn ? 'Du spielst aus' : `${state.seats[state.turn]?.name} spielt aus`}</div>
           )}
         </div>
 
-        {teams && state.phase === 'play' && state.weis && state.tricksPlayed <= 2 && (
+        {teams && state.phase === 'play' && state.tricksPlayed >= 1 && state.tricksPlayed <= 2 && (state.declaredWeis ?? []).length > 0 && (
           <div className="weis-banner">
-            <strong>Weis {teamLabel(state.weis.team)}:</strong>{' '}
-            {state.weis.entries.flatMap((e) => e.melds.map((m) => meldLabel(m, deck))).join(', ')} (+{state.weis.points})
+            {(state.declaredWeis ?? []).map((w) => {
+              const counts = state.weis?.team === w.seat % 2;
+              return (
+                <div key={w.seat} className={counts ? 'weis-line counts' : 'weis-line'}>
+                  <strong>{playerName(state, w.seat)}:</strong> {meldsText(w.melds, deck)}
+                  {!counts && <span className="weis-void"> – zählt nicht</span>}
+                </div>
+              );
+            })}
+            {state.weis && (
+              <div className="weis-total">
+                Weis zählt für {teamNames(state, state.weis.team)}: <strong>+{state.weis.points}</strong>
+              </div>
+            )}
           </div>
         )}
 
@@ -305,7 +326,11 @@ function PlayerTag({
       {isChooser && <span className="tag trump-tag" title="Hat Trumpf angesagt">T</span>}
       {teams && state.phase === 'play' && state.tricksPlayed === 0 && (() => {
         const w = (state.declaredWeis ?? []).find((d) => d.seat === seat);
-        return w ? <span className="tag weis-tag">Weis {w.melds.reduce((a, m) => a + m.points, 0)}</span> : null;
+        return w ? (
+          <span className="tag weis-tag" title={meldsText(w.melds, state.settings.deck)}>
+            {w.melds.map((m) => meldShort(m, state.settings.deck)).join(' + ')} · {w.melds.reduce((a, m) => a + m.points, 0)}
+          </span>
+        ) : null;
       })()}
       {!teams && state.phase !== 'predict' && state.cardPoints[seat] !== undefined && state.phase === 'play' && (
         <span className="tag">{state.cardPoints[seat]} P.</span>

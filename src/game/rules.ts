@@ -21,8 +21,8 @@ export const RANK_NAMES: Record<Deck, Record<Rank, string>> = {
 export function trumpName(t: Trump, deck: Deck): string {
   if (t === 'obe') return 'Obenabe';
   if (t === 'unde') return 'Undenufe';
-  if (t === 'slalomObe') return 'Slalom ▲';
-  if (t === 'slalomUnde') return 'Slalom ▼';
+  if (t === 'slalomObe') return 'Slalom Obenabe';
+  if (t === 'slalomUnde') return 'Slalom Undenufe';
   return SUIT_NAMES[deck][t];
 }
 
@@ -173,10 +173,22 @@ export function compareMelds(a: Meld, b: Meld, trump: TrickTrump): number {
   return ta - tb;
 }
 
+const BLATT: Record<number, string> = { 3: 'Dreiblatt', 4: 'Vierblatt', 5: 'Fünfblatt', 6: 'Sechsblatt', 7: 'Siebenblatt', 8: 'Achtblatt', 9: 'Neunblatt' };
+
+/** Ausführlich, z. B. "Vierblatt Schellen 10 bis Ass" oder "Vier Under" */
 export function meldLabel(m: Meld, deck: Deck): string {
-  if (m.kind === 'four') return `4 × ${RANK_NAMES[deck][m.high]}`;
-  const names: Record<number, string> = { 3: 'Dreiblatt', 4: 'Vierblatt', 5: 'Fünfblatt', 6: 'Sechsblatt', 7: 'Siebenblatt', 8: 'Achtblatt', 9: 'Neunblatt' };
-  return `${names[m.len]} ${SUIT_NAMES[deck][m.suit!]} bis ${RANK_LABELS[deck][m.high]}`;
+  if (m.kind === 'four') return `Vier ${RANK_NAMES[deck][m.high]}`;
+  return `${BLATT[m.len]} ${SUIT_NAMES[deck][m.suit!]} ${RANK_NAMES[deck][m.low]} bis ${RANK_NAMES[deck][m.high]}`;
+}
+
+/** Kurz, z. B. "Vierblatt" oder "Vier Under" */
+export function meldShort(m: Meld, deck: Deck): string {
+  return m.kind === 'four' ? `Vier ${RANK_NAMES[deck][m.high]}` : BLATT[m.len];
+}
+
+/** Alle Weise eines Spielers als Text mit Punkten */
+export function meldsText(melds: Meld[], deck: Deck): string {
+  return melds.map((m) => `${meldLabel(m, deck)} (${m.points})`).join(', ');
 }
 
 export function sortHand(hand: Card[], trump: Trump | null): Card[] {
