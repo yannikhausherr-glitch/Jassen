@@ -209,5 +209,26 @@ describe('Simulation', () => {
       }
     }
   });
+
+  it('Erste Runde beginnt, wer Rosen 7 (DE) bzw. Herz 10 (FR) hat', () => {
+    for (const deck of ['de', 'fr'] as const) {
+      for (const mode of ['schieber', 'coiffeur', 'differenzler'] as const) {
+        for (let i = 0; i < 20; i++) {
+          let s = createGame('host', 'Host');
+          s = applyAction(s, { type: 'settings', by: 'host', settings: { deck, mode } });
+          for (const seat of [1, 2, 3]) s = applyAction(s, { type: 'addBot', by: 'host', seat });
+          s = applyAction(s, { type: 'start', by: 'host' });
+          const rank = deck === 'fr' ? 10 : 7;
+          const holder = s.hands.findIndex((h) => h.some((c) => c.s === 0 && c.r === rank));
+          if (mode === 'differenzler') expect(s.leader).toBe(holder);
+          else expect([s.chooser, s.leader, s.turn]).toEqual([holder, holder, holder]);
+          // Runde 2: normal reihum ab dem Startspieler
+          s = { ...s, phase: 'roundEnd' };
+          s = applyAction(s, { type: 'nextRound', by: 'host' });
+          expect(mode === 'differenzler' ? s.leader : s.chooser).toBe((holder + 1) % 4);
+        }
+      }
+    }
+  });
 });
 

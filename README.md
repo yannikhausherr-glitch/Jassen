@@ -5,6 +5,7 @@ Online mit Freunden jassen – im Browser, auf Handy und Desktop.
 - **Modi:** Schieber (2 gegen 2), Coiffeur (2 gegen 2 mit Tafel: Farben ×1–×4, Obenabe ×5, Undenufe ×6, Slalom ×7) und Differenzler (jeder für sich)
 - **Karten:** Deutschschweizer (Rosen, Schellen, Schilten, Eicheln) oder Französisch (Herz, Ecke, Schaufel, Kreuz) – eigene SVG-Zeichnungen im Stil der traditionellen Schaffhauser Karten (Stiele mit Blättern, Banner, Ass mit Band, UNDER/OBER/KÖNIG)
 - **Trumpf:** alle vier Farben, Obenabe, Undenufe, **Slalom** (Stiche abwechselnd Obenabe/Undenufe, Start wählbar), Schieben zum Partner
+- **Start:** In der ersten Runde beginnt, wer Rosen 7 (deutschschweizer) bzw. Herz 10 (französisch) hat, danach reihum
 - **Regeln:** Farbe angeben, Buur muss nicht angegeben werden, kein Untertrumpfen, Match (+100), letzter Stich (+5)
 - **Weisen ist freiwillig:** Beim ersten Ausspielen zeigt die App deine Weise an, du wählst, welche du weisen willst. Stöck wird automatisch gezählt.
 - **Zählweise:** einfach oder klassisch (×2 / ×3; Obenabe, Undenufe ×3, Slalom ×4), Zielpunkte 1000–5000

@@ -89,9 +89,19 @@ function nameOf(s: GameState, seat: number) {
   return s.seats[seat]?.name ?? `Platz ${seat + 1}`;
 }
 
+/** Startkarte der ersten Runde: Herz 10 (französisch) bzw. Rosen 7 (deutschschweizer) */
+export const startCard = (deck: GameState['settings']['deck']) => ({ s: 0 as const, r: deck === 'fr' ? (10 as const) : (7 as const) });
+
 function dealRound(s: GameState, round: number, dealer: number): GameState {
   const deck = shuffle(newDeck());
   const hands = [0, 1, 2, 3].map((i) => deck.slice(i * 9, i * 9 + 9));
+  if (round === 1) {
+    // Erste Runde: wer die Startkarte hat, beginnt (sagt an bzw. spielt aus).
+    // Der Geber sitzt davor, damit es ab Runde 2 normal reihum weitergeht.
+    const key = startCard(s.settings.deck);
+    const holder = hands.findIndex((h) => h.some((c) => c.s === key.s && c.r === key.r));
+    dealer = (holder + 3) % 4;
+  }
   const n = numScorers(s);
   const base: GameState = {
     ...s,
@@ -114,9 +124,14 @@ function dealRound(s: GameState, round: number, dealer: number): GameState {
     stoeckAwarded: false,
   };
 
+  const why = round === 1 ? ` (hat ${cardName(startCard(s.settings.deck), s.settings.deck)})` : '';
+
   if (s.settings.mode !== 'differenzler') {
     const chooser = nextSeat(dealer);
-    return withEvent({ ...base, phase: 'trump', chooser, leader: chooser, turn: chooser }, `Runde ${round}: ${nameOf(s, chooser)} sagt Trumpf an`);
+    return withEvent(
+      { ...base, phase: 'trump', chooser, leader: chooser, turn: chooser },
+      `Runde ${round}: ${nameOf(s, chooser)}${why} sagt Trumpf an`,
+    );
   }
 
   // Differenzler: Trumpf = Farbe der letzten Karte des Gebers
@@ -124,7 +139,9 @@ function dealRound(s: GameState, round: number, dealer: number): GameState {
   const leader = nextSeat(dealer);
   return withEvent(
     { ...base, phase: 'predict', trump: trumpCard.s, chooser: dealer, leader, turn: leader },
-    `Runde ${round}: Trumpf ist ${trumpName(trumpCard.s, s.settings.deck)} – jetzt schätzen!`,
+    round === 1
+      ? `Runde 1: Trumpf ist ${trumpName(trumpCard.s, s.settings.deck)}, ${nameOf(s, leader)}${why} spielt aus – jetzt schätzen!`
+      : `Runde ${round}: Trumpf ist ${trumpName(trumpCard.s, s.settings.deck)} – jetzt schätzen!`,
   );
 }
 
