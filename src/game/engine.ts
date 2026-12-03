@@ -6,7 +6,6 @@ import {
   coiffeurRows,
   findMelds,
   isSlalom,
-  meldsText,
   legalCards,
   multiplier,
   newDeck,
@@ -283,7 +282,7 @@ function playCard(s: GameState, seat: number, action: Extract<Action, { type: 'p
     if (melds.length) {
       const pts = melds.reduce((a, m) => a + m.points, 0);
       next.declaredWeis = [...(s.declaredWeis ?? []).filter((w) => w.seat !== seat), { seat, melds }];
-      next = withEvent(next, `${nameOf(s, seat)} weist ${pts}: ${meldsText(melds, s.settings.deck)}`);
+      next = withEvent(next, `${nameOf(s, seat)} weist ${pts}`);
     }
   }
 

@@ -181,6 +181,12 @@ export function meldLabel(m: Meld, deck: Deck): string {
   return `${BLATT[m.len]} ${SUIT_NAMES[deck][m.suit!]} ${RANK_NAMES[deck][m.low]} bis ${RANK_NAMES[deck][m.high]}`;
 }
 
+/** Kompakt, z. B. "Vierblatt Schellen bis Ass" oder "Vier Under" */
+export function meldCompact(m: Meld, deck: Deck): string {
+  if (m.kind === 'four') return `Vier ${RANK_NAMES[deck][m.high]}`;
+  return `${BLATT[m.len]} ${SUIT_NAMES[deck][m.suit!]} bis ${RANK_NAMES[deck][m.high]}`;
+}
+
 /** Kurz, z. B. "Vierblatt" oder "Vier Under" */
 export function meldShort(m: Meld, deck: Deck): string {
   return m.kind === 'four' ? `Vier ${RANK_NAMES[deck][m.high]}` : BLATT[m.len];

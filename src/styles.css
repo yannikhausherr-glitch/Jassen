@@ -575,23 +575,7 @@ code {
   z-index: 6;
 }
 
-.weis-line {
-  opacity: 0.85;
-}
 
-.weis-line.counts {
-  opacity: 1;
-}
-
-.weis-void {
-  opacity: 0.7;
-  font-style: italic;
-}
-
-.weis-total {
-  margin-top: 0.15rem;
-  color: var(--accent);
-}
 
 .mult {
   font-size: 0.72rem;
@@ -843,12 +827,64 @@ code {
   opacity: 0.75;
 }
 
-.weis-banner {
-  border-radius: 12px !important;
-  line-height: 1.4;
+.weis-box {
+  position: absolute;
+  right: 8px;
+  bottom: 30px;
+  width: min(230px, 56vw);
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+  border-left: 3px solid var(--accent);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  z-index: 4;
+  pointer-events: none;
 }
 
-.weis-banner,
+.weis-box.team-0 {
+  border-left-color: var(--team0);
+}
+
+.weis-box.team-1 {
+  border-left-color: var(--team1);
+}
+
+.weis-box-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.weis-box-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weis-box-head strong {
+  color: var(--accent);
+}
+
+.weis-box-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.35rem;
+  opacity: 0.92;
+}
+
+.weis-box-who {
+  font-weight: 650;
+}
+
+.weis-box-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .predict-banner {
   position: absolute;
   bottom: 30px;

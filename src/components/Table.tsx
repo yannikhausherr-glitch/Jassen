@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { currentTrump, openCoiffeurTrumps, pendingSeats, seatOf } from '../game/engine';
-import { coiffeurRowOf, coiffeurRows, isSlalom, isTeamMode, legalCards, meldLabel, meldShort, meldsText, multiplier, sameCard, sortHand, trumpName } from '../game/rules';
+import { coiffeurRowOf, coiffeurRows, isSlalom, isTeamMode, legalCards, meldCompact, meldLabel, meldShort, meldsText, multiplier, sameCard, sortHand, trumpName } from '../game/rules';
 import type { Action, Card, GameState, Trump } from '../game/types';
 import { CardBack, PlayingCard } from './PlayingCard';
 import { RoundSummary } from './RoundSummary';
 import { DirectionIcon, TrumpIcon } from './SuitIcon';
-import { playerName, teamNames } from './names';
+import { playerName, shortName, teamNames } from './names';
 
 interface Props {
   state: GameState;
@@ -155,23 +155,23 @@ export function Table({ state, playerId, code, dispatch, onExit, status }: Props
           )}
         </div>
 
-        {teams && state.phase === 'play' && state.tricksPlayed >= 1 && state.tricksPlayed <= 2 && (state.declaredWeis ?? []).length > 0 && (
-          <div className="weis-banner">
-            {(state.declaredWeis ?? []).map((w) => {
-              const counts = state.weis?.team === w.seat % 2;
-              return (
-                <div key={w.seat} className={counts ? 'weis-line counts' : 'weis-line'}>
-                  <strong>{playerName(state, w.seat)}:</strong> {meldsText(w.melds, deck)}
-                  {!counts && <span className="weis-void"> – zählt nicht</span>}
+        {/* Gewertete Weise: kompakt unten rechts, nur was zählt */}
+        {teams && state.phase === 'play' && state.weis && (
+          <aside className={`weis-box team-${state.weis.team}`} aria-label="Gewerteter Weis">
+            <div className="weis-box-head">
+              <span>Weis {teamNames(state, state.weis.team, true)}</span>
+              <strong>+{state.weis.points}</strong>
+            </div>
+            {state.weis.entries.flatMap((e) =>
+              e.melds.map((m, i) => (
+                <div key={`${e.seat}-${i}`} className="weis-box-line">
+                  <span className="weis-box-who">{shortName(playerName(state, e.seat))}</span>
+                  <span className="weis-box-what">{meldCompact(m, deck)}</span>
+                  <span className="weis-box-pts">{m.points}</span>
                 </div>
-              );
-            })}
-            {state.weis && (
-              <div className="weis-total">
-                Weis zählt für {teamNames(state, state.weis.team)}: <strong>+{state.weis.points}</strong>
-              </div>
+              )),
             )}
-          </div>
+          </aside>
         )}
 
         {!teams && state.phase === 'play' && !spectator && (
